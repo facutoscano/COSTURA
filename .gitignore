@@ -3,6 +3,7 @@ cache/
 results/
 results_archive/
 paper_plots/
+slurm_logs/
 
 # python
 __pycache__/
