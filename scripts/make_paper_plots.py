@@ -13,7 +13,9 @@ missing, or exists but was made with other settings (nsims, preset values), the 
 is skipped (or drawn with the runs that exist, see --strict) and the summary at the end
 says which run is missing and the command that produces it.
 
-Figures (English, no titles, all in <project>/paper_plots/):
+Figures (English, no titles, all in <project>/paper_plots/). The regions are called
+hemisphere 1 and 2 (never North/South) in every label.
+Tables and numbers of the text: scripts/make_paper_tables.py (same inputs).
   fig1_map_spectrum      one mixed-sky realization (masked, -300..300 muK) and its
                          bandpowers against the region spectra and the expected mixed
                          spectrum; residuals relative to D_l^mix with the 1-sky band
@@ -27,9 +29,10 @@ Figures (English, no titles, all in <project>/paper_plots/):
   fig5_second_order      the same after removing the first order, with c x^2 + d x^3
                          (x +-5, y +-2, see --fig5_xlim/--fig5_ylim)
   fig6_H0_lntheta        (a) Delta H0 vs Var_w(ln theta_*), sources H0 (violet), omega_c (yellow)
-                         (b) one horizontal bar per run (H0, omega_b, omega_c): geometric (solid)
-                         + acoustic scale (hatched), measured value, % geometric
-  fig7_detectability     (a) Q1 power, (b) Q2 power: simulations and corrected predictions
+                         (b) one horizontal bar per run (H0, omega_b, omega_c): density part
+                         (solid; omega_b, omega_c) + geometric part (hatched; theta_*),
+                         measured value, % density
+  fig7_detectability     (a) Q1 power, (b) Q2 power: simulations and predictions
                          (noncentral chi^2 at the same empirical null threshold as the sims;
                          Q2 with delta_nu)
   fig8_fisher            (a) simulated vs predicted Delta H0, (b) second-order shift vs
@@ -56,7 +59,7 @@ Options:
   --fig1_offset i    simulation index of the realization in fig1 (default 0)
   --fig1_recompute   ignore the fig1 cache
   --panel_labels     add (a), (b) to the two-row figures
-  --region_labels    fig1: write N/S on the map
+  --region_labels    fig1: write the region number (1, 2) on the map
   --fig4_lim, --fig5_xlim, --fig5_ylim   axis limits of the grids (points outside are
                      reported in the summary; they still enter the fits)
   --usetex           LaTeX text rendering (needs a TeX installation)
@@ -389,7 +392,9 @@ def _record(d, spec, inj, fid, south):
                 err_pair=sig_pair / np.sqrt(N), dp=dp, var_w=var_w,
                 geo=(-gb * dp[1] - gc * dp[2]) / gH, th=dlnth / gH,
                 p1=float(d["power_q1"]), p1_pred=float(d["power_q1_pred"]),
-                p2=float(d["power_gof"]), p2_semi=p2_semi, q1_emp=q1_emp, q2_emp=q95)
+                p2=float(d["power_gof"]), p2_semi=p2_semi, q1_emp=q1_emp, q2_emp=q95,
+                lam2=lam2, dnu_amp=dnu,
+                eta=(np.asarray(d["eta"], float) if "eta" in d.files else np.full(5, np.nan)))
 
 
 def _short(names, k=6):
@@ -612,9 +617,9 @@ def fig1(st, a, out, report):
     t = np.linspace(0, 2 * np.pi, 400)
     ax_m.plot(2 * np.cos(t), np.sin(t), color="k", lw=0.9)
     if a.region_labels:
-        for (x, y), lab in zip(D["lab_xy"], D["labels"]):
+        for k, (x, y) in enumerate(D["lab_xy"]):            # 1, 2, ... (not N/S)
             y = float(np.clip(y, -0.86, 0.86))             # pole centroids: keep inside
-            ax_m.text(x, y, str(lab), ha="center", va="center", fontsize=7.5,
+            ax_m.text(x, y, str(k + 1), ha="center", va="center", fontsize=7.5,
                       fontweight="bold",
                       bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.8))
     ax_m.set_xlim(-2.02, 2.02); ax_m.set_ylim(-1.02, 1.02)
@@ -628,9 +633,16 @@ def fig1(st, a, out, report):
                       0.76 * cax_pos.width, cax_pos.height])
 
     ell, Dm, sig = D["ells"], D["D_mix"], D["sigma"]
-    for k, Dk in enumerate(D["D_reg"]):
+    D_reg = np.asarray(D["D_reg"], float)
+    names = [pretty_cosmo(c) for c in st.cosmos]
+    if len(D_reg) > 1 and np.allclose(D_reg, D_reg[0], rtol=1e-10, atol=0):
+        reg_lab = [f"hemispheres 1 and 2 ({names[0]})"]      # one line, not two on top
+        D_reg = D_reg[:1]
+    else:
+        reg_lab = [f"hemisphere {k + 1} ({names[k]})" for k in range(len(D_reg))]
+    for k, Dk in enumerate(D_reg):
         c = REGION_COLORS[k % len(REGION_COLORS)]
-        ax_s.plot(ell, Dk, "-", color=c, lw=1.0, label=f"{k + 1}", zorder=2)
+        ax_s.plot(ell, Dk, "-", color=c, lw=1.0, label=reg_lab[k], zorder=2)
         ax_r.plot(ell, 100 * (Dk / Dm - 1), "-", color=c, lw=1.0)
     ax_s.plot(ell, Dm, "--", color=INK, lw=0.9, label=r"expected mixed sky, $D_\ell^{\rm mix}$",
               zorder=3)
@@ -641,7 +653,7 @@ def fig1(st, a, out, report):
     ax_r.plot(ell, 100 * (D["D_obs"] / Dm - 1), "o", color=INK, ms=1.8)
     ax_r.axhline(0, color=INK, lw=0.6, ls="--")
     lim = max(3.0, 1.15 * np.nanmax(np.abs(np.concatenate(
-        [100 * (d / Dm - 1) for d in D["D_reg"]] + [rel, 100 * (D["D_obs"] / Dm - 1)]))))
+        [100 * (d / Dm - 1) for d in D_reg] + [rel, 100 * (D["D_obs"] / Dm - 1)]))))
     ax_r.set_ylim(-lim, lim)
     ax_s.set_xlim(0, ell.max() + 40)
     ax_s.tick_params(labelbottom=False)
@@ -835,8 +847,8 @@ def fig5(st, a, out, report):
     fig, table, clipped = _grid_figure(
         R, xval=lambda r, i: r["delta"] / r["sref"][i],
         yval=lambda r, i, j: (r["fit"][j] - r["pred1"][j]) / r["sref"][j],
-        xlim=a.fig5_xlim, ylim=a.fig5_ylim, xlabel="injected difference",
-        ylabel="second order",
+        xlim=a.fig5_xlim, ylim=a.fig5_ylim, xlabel=r"injected asymmetry $x$",
+        ylabel="deviation from first order",
         legend_extra=[Line2D([], [], ls="-", color=GREY, label=r"fit $c\,x^2+d\,x^3$")],
         fit_curve=cubic)
     print("[fig5] c (rows injected, columns fitted, order " + ", ".join(ORDER) + "):")
@@ -887,7 +899,7 @@ def fig6(st, a, out, report):
         a1.errorbar(x, y, yerr=e, fmt=mk, color=col, ms=4, mec="white", mew=0.4, lw=0.8,
                     capsize=0, zorder=3,
                     label=rf"{LAB[n]} injected: $k={k * 1e5 / 1e4:+.2f}\times10^4$")
-        print(f"[fig6] {n}: k = {k * 1e5:+.4g}; geometric fraction = "
+        print(f"[fig6] {n}: k = {k * 1e5:+.4g}; density fraction = "
               f"{np.sum([r['geo'] for r in rr]) / np.sum(y):.2f}; "
               f"max |geo + theta - dH0| = "
               f"{np.max(np.abs([r['geo'] + r['th'] - r['dp'][0] for r in rr])):.3f}")
@@ -898,7 +910,8 @@ def fig6(st, a, out, report):
     a1.legend(loc="lower left", title=r"$\Delta\hat H_0=k\,{\rm Var}_w(\ln\theta_*)$",
               title_fontsize=6.8)
 
-    # (b) one horizontal bar per run: geometric + acoustic scale, measured value, % geo
+    # (b) one horizontal bar per run: density part (r["geo"], omega_b and omega_c) +
+    #     geometric part (r["th"], theta_*), measured value, % density
     rows = []                                       # all valid runs, omega_b included
     for n in ("H0", "ombh2", "omch2"):
         rows += sorted([r for r in recs.values() if r["pname"] == n],
@@ -922,7 +935,7 @@ def fig6(st, a, out, report):
         a2.plot(dh, yi, "|", color=INK, ms=8.5, mew=1.6, zorder=4)
         if abs(dh) > a.fig6_min_label and np.sign(geo) == np.sign(dh):
             tip = min(dh, geo + min(th, 0.0))
-            a2.text(tip - 0.025 * span, yi, f"{100 * geo / dh:.0f}% geo", ha="right",
+            a2.text(tip - 0.025 * span, yi, f"{100 * geo / dh:.0f}% dens.", ha="right",
                     va="center", fontsize=6, color=GREY)
     a2.axvline(0, color=INK, lw=0.6, zorder=1)
     a2.set_yticks(range(len(rows)))
@@ -936,10 +949,11 @@ def fig6(st, a, out, report):
     a2.grid(axis="x", color=GRID, lw=0.6, zorder=0)
     a2.set_xlabel(r"contribution to $\Delta\hat H_0$ [km s$^{-1}$ Mpc$^{-1}$]")
     if a.fig6_colors == "component":
-        h = [Patch(color=BAR_GEO, label="geometric"), Patch(color=BAR_TH, label="acoustic scale")]
+        h = [Patch(color=BAR_GEO, label=r"density ($\omega_b$, $\omega_c$)"),
+             Patch(color=BAR_TH, label=r"geometric ($\theta_*$)")]
     else:
-        h = [Patch(fc="0.55", ec="0.55", label="geometric"),
-             Patch(fc="white", ec="0.45", hatch="//////", label="acoustic scale")]
+        h = [Patch(fc="0.55", ec="0.55", label=r"density ($\omega_b$, $\omega_c$)"),
+             Patch(fc="white", ec="0.45", hatch="//////", label=r"geometric ($\theta_*$)")]
     h.append(Line2D([], [], marker="|", ls="", color=INK, ms=8.5, mew=1.6,
                     label=r"measured $\Delta\hat H_0$"))
     a2.legend(handles=h, loc="lower left", fontsize=6.4)
@@ -1014,16 +1028,16 @@ def fig7(st, a, out, report):
     a1.set_ylim(-0.03, 1.03)
     a1.set_ylabel("Q1 power")
     a2.set_ylabel("Q2 power")
-    a2.set_xlabel("injected difference")
+    a2.set_xlabel(r"injected asymmetry $x$")
     hi = max(max(r["p2"] + binom_err(r["p2"], r["N"]) for r in R),
              max(corrected(r)[1] for r in R))
     a2.set_ylim(0.0, 1.12 * hi)
     a1.legend(handles=param_legend(names), loc="lower center", bbox_to_anchor=(0.5, 1.01),
               ncol=len(names), fontsize=6.6, columnspacing=0.8, handletextpad=0.2,
-              title="parameter injected in the South", title_fontsize=6.6)
+              title="parameter shifted in hemisphere 2", title_fontsize=6.6)
     h = [Line2D([], [], marker="o", ls="", color=GREY, ms=3.5, label="simulations"),
          Line2D([], [], marker="x", ls="", color=GREY, ms=6.0, mew=0.9,
-                label="corrected predictions"),
+                label="prediction"),
          Patch(color=GRID, label=r"$\pm2\sigma$")]
     a2.legend(handles=h, loc="upper left", fontsize=6.4)
     panel_label(a1, "(a)", a.panel_labels); panel_label(a2, "(b)", a.panel_labels)
@@ -1215,11 +1229,11 @@ def main(argv=None):
     p.add_argument("--fig1_offset", type=int, default=0)
     p.add_argument("--fig1_recompute", action="store_true")
     p.add_argument("--graticule", type=float, default=30.0, help="fig1 graticule (deg; 0 = none)")
-    p.add_argument("--region_labels", action="store_true", help="fig1: N/S on the map")
+    p.add_argument("--region_labels", action="store_true", help="fig1: 1/2 on the map")
     p.add_argument("--fig6_colors", choices=["source", "component"], default="source",
-                   help="fig6b: color by source (acoustic hatched) or by component")
+                   help="fig6b: color by source (geometric part hatched) or by component")
     p.add_argument("--fig6_min_label", type=float, default=0.09,
-                   help="fig6b: write '%% geo' only when |Delta H0| exceeds this [km/s/Mpc]")
+                   help="fig6b: write '%% dens.' only when |Delta H0| exceeds this [km/s/Mpc]")
     p.add_argument("--fig4_lim", type=float, default=2.5, help="fig4: |x|, |y| limit")
     p.add_argument("--fig5_xlim", type=float, default=5.0, help="fig5: |x| limit")
     p.add_argument("--fig5_ylim", type=float, default=2.0, help="fig5: |y| limit")
