@@ -28,8 +28,8 @@ from scipy import stats
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_paper_plots as mpp                                          # noqa: E402
-from hemcosmo.config import get_cosmo, PARAM_NAMES                      # noqa: E402
-from hemcosmo.acoustic import sensitivities                             # noqa: E402
+from costura.config import get_cosmo, PARAM_NAMES                      # noqa: E402
+from costura.acoustic import sensitivities                             # noqa: E402
 
 ROOT = mpp.ROOT
 ORDER = mpp.ORDER                                      # H0, omch2, ombh2, ns, As_tau

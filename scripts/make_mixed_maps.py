@@ -25,11 +25,11 @@ import numpy as np
 import healpy as hp
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import get_cosmo                                         # noqa: E402
-from hemcosmo.configfile import (parse_with_config, add_geometry_arguments,  # noqa: E402
+from costura.config import get_cosmo                                         # noqa: E402
+from costura.configfile import (parse_with_config, add_geometry_arguments,  # noqa: E402
                                  runconfig_from_args, regions_from_args)
-from hemcosmo.masks import layout_windows                                    # noqa: E402
-from hemcosmo.sims import composite_map, _make_seeds, _unique_cls            # noqa: E402
+from costura.masks import layout_windows                                    # noqa: E402
+from costura.sims import composite_map, _make_seeds, _unique_cls            # noqa: E402
 
 
 def main(a):

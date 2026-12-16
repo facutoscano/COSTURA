@@ -2,7 +2,7 @@
 What a disc-by-disc analysis should see on a mixed sky whose truth is known
 (e.g. the FG2021 horizons injected with scripts/make_mixed_maps.py).
 
-First order (the result validated by the simulations): the blind fit in disc d returns
+First order (the result validated by the simulations): the global fit in disc d returns
 the pseudo-C_l-weighted mean of the region parameters inside the disc,
 
     p_d = sum_k w_dk p_k,   w_dk = <M^2 W_k^2>_d / sum_j <M^2 W_j^2>_d     (independent phases)
@@ -21,9 +21,9 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.discs import disc_partition                                # noqa: E402
-from hemcosmo.acoustic import lntheta                                     # noqa: E402
-from hemcosmo.config import OMNUH2_FIDUCIAL                               # noqa: E402
+from costura.discs import disc_partition                                # noqa: E402
+from costura.acoustic import lntheta                                     # noqa: E402
+from costura.config import OMNUH2_FIDUCIAL                               # noqa: E402
 from .sphere import pix2vec_ring                                          # noqa: E402
 from .fg_eq4 import fg_dln_lA                                             # noqa: E402
 

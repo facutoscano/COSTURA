@@ -9,7 +9,7 @@ Two ensembles with N = S = fiducial:
                seed equals the isotropic-sky seed -> differences are PAIRED sim by sim.
 
 Statistics:
-  - blind (isotropic) covariance from INDEPENDENT sims [N:2N] (--indep_cov): every chi^2 is
+  - analysis (isotropic) covariance from INDEPENDENT sims [N:2N] (--indep_cov): every chi^2 is
     out-of-sample (in-sample: mean alpha*p, deflated null);
   - per-sky fit with the frozen linear estimator M = (A^T C^-1 A)^-1 A^T C^-1;
   - 1-sky sigma = empirical scatter; error of the mean = sigma/sqrt(N);
@@ -43,15 +43,15 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hemcosmo.config import RunConfig, FIDUCIAL, PARAM_NAMES, PARAM_LABELS
-from hemcosmo.masks import transfer_function, build_mask, layout_weights
-from hemcosmo.spectra import make_binning, get_workspace, analysis_bin_sel
-from hemcosmo.sims import get_or_generate_region_sims, covariance
-from hemcosmo.likelihood import hartlap_factor
-from hemcosmo.response import compute_jacobian
-from hemcosmo.analysis import linear_estimator
-from hemcosmo.logutil import tee_output
-from hemcosmo.configfile import parse_with_config, add_path_arguments, runconfig_kwargs_from_args
+from costura.config import RunConfig, FIDUCIAL, PARAM_NAMES, PARAM_LABELS
+from costura.masks import transfer_function, build_mask, layout_weights
+from costura.spectra import make_binning, get_workspace, analysis_bin_sel
+from costura.sims import get_or_generate_region_sims, covariance
+from costura.likelihood import hartlap_factor
+from costura.response import compute_jacobian
+from costura.analysis import linear_estimator
+from costura.logutil import tee_output
+from costura.configfile import parse_with_config, add_path_arguments, runconfig_kwargs_from_args
 
 C_SH, C_IN, C_PRED, GRID = "#1d6fb8", "#c1121f", "#555555", "#dddddd"
 BRANCHES = ("shared", "independent")

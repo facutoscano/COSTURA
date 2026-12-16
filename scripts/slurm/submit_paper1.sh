@@ -24,7 +24,7 @@ mkdir -p slurm_logs
 export CONFIG="${CONFIG:-configs/paper.toml}"
 export RUN_ID="${RUN_ID:-$(date +%Y%m%d_%H%M)}"
 export CONDA_SH="${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}"
-export CONDA_ENV="${CONDA_ENV:-hemicosmo}"
+export CONDA_ENV="${CONDA_ENV:-costura}"
 export FRESH=0
 JOB=scripts/slurm/paper1_job.sbatch
 RES=(--partition=batch --cpus-per-task=8 --time=1-00:00:00)

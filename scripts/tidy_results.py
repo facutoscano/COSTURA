@@ -45,8 +45,8 @@ from collections import defaultdict, Counter
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import RESULTS_DIR, PROJECT_DIR, PARAM_NAMES
-from hemcosmo.scanio import parse_name
+from costura.config import RESULTS_DIR, PROJECT_DIR, PARAM_NAMES
+from costura.scanio import parse_name
 
 V4_KEY = "fit_errors_fisher"
 FINAL_SUFFIX = "_covisotropic_indepcov"

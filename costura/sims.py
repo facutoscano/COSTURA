@@ -1,7 +1,7 @@
 """
 Simulation module:
 -K-region composite skies  T = sum_k W_k T_k  (layout 'hemi' = N/S, 'quad' = NE/NW/SE/SW)
--Isotropic single-cosmology sims (layout-independent; blind-analyst covariance / null)
+-Isotropic single-cosmology sims (layout-independent; analysis covariance / null)
 -Seeds: region 0 draws from the same stream in every layout/phase mode -> paired sims.
  For layout='hemi' the seeds and maps are bit-identical to v1.
 -Cache files carry metadata (layout, labels, parameter VALUES, phase_mode, seed, geometry)

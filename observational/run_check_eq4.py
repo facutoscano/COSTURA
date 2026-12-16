@@ -21,9 +21,9 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from hemcosmo.config import FIDUCIAL, PROJECT_DIR                     # noqa: E402
-from hemcosmo.configfile import load                                   # noqa: E402
-from hemcosmo.logutil import tee_output                                # noqa: E402
+from costura.config import FIDUCIAL, PROJECT_DIR                     # noqa: E402
+from costura.configfile import load                                   # noqa: E402
+from costura.logutil import tee_output                                # noqa: E402
 from observational.fg_eq4 import (exact_coefficients, degeneracy_track, lA_maps,  # noqa: E402
                                    published_horizons)
 from observational.discfits import load_discfits                       # noqa: E402

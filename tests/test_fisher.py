@@ -4,7 +4,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import toy_spectrum as toy
-from hemcosmo import fisher as F
+from costura import fisher as F
 
 
 def _mix(pN, pS, w=(0.5, 0.5)):

@@ -3,7 +3,7 @@ Acoustic-scale maps from disc-by-disc parameter fits, and their null statistics.
 
 Per realisation r (r = 0 data, r >= 1 isotropic simulations) and disc d:
 
-  ln theta_*[r, d]     exact acoustic scale of the disc best fit (hemcosmo.acoustic)
+  ln theta_*[r, d]     exact acoustic scale of the disc best fit (costura.acoustic)
   dlntheta[r, d]       ln theta_* minus the realisation's all-sky mean
   dH0 = H0 - <H0>      split EXACTLY into
      H0_geo   = H0(theta_ref; w_b, w_c) - <H0>     slide along theta_* = const (degeneracy)
@@ -11,7 +11,7 @@ Per realisation r (r = 0 data, r >= 1 isotropic simulations) and disc d:
   with theta_ref = theta_*(<H0>, <w_b>, <w_c>) of the same realisation.
 
 The question it answers: do the parameter "horizons" of FG2021/T2025 live in the
-theta_* part (a geometric, peak-position effect) or in the geometric slide along the
+theta_* part (a geometric, peak-position effect) or in the density slide along the
 degeneracy (what estimation noise, cosmic variance and additive foregrounds produce)?
 
 Every statistic is computed identically on the data and on each simulation; the
@@ -24,7 +24,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.acoustic import lntheta, H0_from_lntheta, sensitivities          # noqa: E402
+from costura.acoustic import lntheta, H0_from_lntheta, sensitivities          # noqa: E402
 from .sphere import pix2vec_ring, fit_multipoles, power_from_alm, ang2vec      # noqa: E402
 
 MAP_KEYS = ("dlntheta", "dH0", "H0_geo", "H0_theta", "ombh2", "omch2")

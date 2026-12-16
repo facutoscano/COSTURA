@@ -1,6 +1,6 @@
 """
 Disc regions on the sphere (pure numpy): the windows of the 'discs' layout, used both by
-the simulations (hemcosmo.masks.disc_windows) and by the observational injection truth
+the simulations (costura.masks.disc_windows) and by the observational injection truth
 (observational/injection_truth.py), which must not need healpy.
 """
 from __future__ import annotations

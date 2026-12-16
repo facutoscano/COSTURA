@@ -1,269 +1,137 @@
-# HemiCosmo
+# COSTURA
 
-**What does a single full-sky ΛCDM fit return when different parts of the CMB sky
-have different cosmological parameters, and would we notice?**
+**COS**mological **T**ests **U**sing **R**egionally **A**ssigned parameters.
 
-Fits of ΛCDM to patches of the Planck temperature map show coherent large-scale
-variations of the local parameters (Fosalba & Gaztañaga 2021; Toscano et al. 2025).
-HemiCosmo takes the inverse route. It builds skies whose regions (two hemispheres, or
-four quadrants) carry *known, different* cosmologies, then fits them the way a
-standard analysis would, assuming one isotropic cosmology. It measures:
+What does a single ΛCDM fit to the whole CMB sky return when different regions of the
+sky have different cosmological parameters, and would the fit notice?
 
-- **First order.** The blind fit returns the weighted mean of the regions, p̄ = Σ w_k p_k.
-- **Second order.** Mixing regions with different acoustic scales θ\* smooths the
-  acoustic peaks, much like extra lensing. The fit absorbs this along one direction
-  (H0↓, Ω_m↑, A_s↑, n_s↓), whatever the sign of the asymmetry:
-  ΔĤ0 ≈ k · Var_w(ln θ\*), with k ≈ −2×10⁴.
-- **Detectability.** A goodness-of-fit test of the full-sky spectrum does not see it.
-  Separate fits of the regions do.
+COSTURA builds CMB temperature skies whose regions (two hemispheres, four quadrants or
+discs) carry known, different ΛCDM parameters, fits them with one isotropic ΛCDM as a
+standard analysis would, and compares the result with an analytic (Fisher) prediction.
+It is the code of Toscano et al. (2027, in prep.).
 
-All of this is predicted analytically (Fisher), checked with simulations, and tested
-on the real sky through maps of θ\* built from disc-by-disc fits.
+## What it computes
 
-Parameters are fitted in the basis **[H0, ω_b, ω_c, n_s, 10⁹ A_s e^{−2τ}]** at fixed τ:
-the amplitude combination that temperature data actually constrain.
+- **First order.** The global fit returns the weighted mean of the regions,
+  p̄ = Σ_k w_k p_k, with w_k the pseudo-C_ℓ weight of each region.
+- **Second order.** Mixing different acoustic scales θ\* smears the acoustic peaks.
+  The fit absorbs this along one direction (H0↓, ω_b↓, ω_c↑, n_s↓, A_s↑), whatever the
+  sign of the asymmetry, with ΔĤ0 = k Var_w(ln θ\*) and k ≈ −2×10⁴ km/s/Mpc for TT.
+- **Detectability.** χ² tests against the fiducial model (Q1) and against the best fit
+  (Q2), and separate fits of the regions.
+- **Analytic prediction.** All of the above without simulations, optionally with a free
+  lensing amplitude A_L, or for TT+TE+EE with white noise.
 
----
-
-## Layout
-
-```
-configs/
-  paper.toml             THE configuration file (geometry, sims, prediction, observational)
-  discs.toml             the same with [sky] layout = "discs": FG2021 horizons H1, H2, H3
-  theta_presets.json     theta_*-preserving / -matched cosmologies (made by make_theta_presets.py)
-hemcosmo/                the package
-  config.py              Cosmology, RunConfig, fiducial and preset cosmologies
-  configfile.py          reads configs/*.toml -> RunConfig and script defaults
-  theory.py              CAMB lensed TT, TE, EE spectra (optional A_L)
-  masks.py, spectra.py   masks, region windows/weights, NaMaster bandpowers
-  discs.py               disc regions on the sphere (pure numpy; layout "discs")
-  sims.py                cached, metadata-verified composite-sky simulations
-  likelihood.py          chi^2 + Minuit fit (Hartlap)
-  response.py            Jacobian + damped Gauss-Newton fit
-  expected.py            exact ensemble mean of a composite sky (coupling matrices)
-  analysis.py            per-sky estimators, Q1/Q2 statistics, tables
-  acoustic.py            theta_*: definition, inverse, sensitivities g, H0 split
-  fisher.py              Fisher algebra of the blind fit (no CAMB, unit-tested), multi-spectrum Knox
-  prediction.py          predictions from a config (CAMB + NaMaster glue)
-  injections.py          theta_*-preserving / theta_*-matched injections
-  plots.py, scanio.py, logutil.py
-scripts/
-  run_asymmetry.py       simulations of one mixed sky: bias, Q1, Q2, expected mean
-  run_validation.py      null test of the pipeline (equal cosmologies)
-  run_PRESETscan.sh      the 25-South scan of the paper
-  run_prediction.py      Fisher predictions, single sky or scan (no simulations); TT or TTTEEE
-  plot_prediction.py     prediction figures, compared with the simulated scan
-  plot_spectra_compare.py  TT pseudo-C_l vs TT theory vs TTTEEE (CV / noise) predictions
-  make_mixed_maps.py     mixed skies to FITS (same seeds as the runs) for a disc-fit pipeline
-  make_theta_presets.py  writes configs/theta_presets.json
-  run_injections.sh      simulations of the theta_* injections
-  plot_scan.py, plot_total.py, plot_summary.py, plot_maps.py, solve_region.py, tidy_results.py
-observational/           theta_* maps of the real sky, FG2021 Eq. (4) check (own README)
-paper/                   LaTeX draft of the formalism (hemicosmo_draft.tex)
-tests/                   pytest suite (runs without CAMB/NaMaster, on a toy spectrum)
-```
-
-`cache/` (simulations, workspaces, masks) and `results/` are generated. They are not
-under git.
-
----
+Parameters are fitted in the basis [H0, ω_b, ω_c, n_s, 10⁹ A_s e^{−2τ}] with τ fixed.
 
 ## Installation
 
 ```bash
-git clone git@github.com:facutoscano/HemiCosmo.git
-cd HemiCosmo
-conda env create -f environment.yml
-conda activate hemicosmo
-python -m pytest tests          # ~2 min; needs no CAMB/NaMaster data
+git clone https://github.com/facutoscano/COSTURA.git
+cd COSTURA
+conda env create -f environment.yml      # healpy, CAMB, NaMaster, iminuit
+conda activate costura
+python -m pytest tests                   # ~1 min, no simulations needed
 ```
 
-The only external data file is the Planck common temperature mask. It is needed only
-if `geometry.mask = "common"`. Set its folder in `configs/paper.toml` (`[paths]`).
+## Configuration: one file
 
----
+Everything is set in **`configs/paper.toml`**: paths, geometry (resolution, binning,
+mask), sky layout and the cosmology of each region, simulations and predictions. Every
+section is commented. Before the first run, check:
 
-## One configuration file
+- `[paths]`: where results and the cache go (default: `results/` and `cache/` in the
+  project folder). The Planck common mask is only needed with `mask = "common"`.
+- `[sims] n_threads`: number of CPUs used to generate simulations.
 
-Every run is described by `configs/paper.toml`. It has sections `[paths]`,
-`[geometry]`, `[sky]`, `[sims]`, `[prediction]`, `[injections]` and `[observational]`,
-each commented in the file. All scripts accept `--config`, and **a command-line flag
-always overrides the file**:
+Every script takes `--config`, and a command-line flag overrides the file:
 
 ```bash
-python scripts/run_asymmetry.py --config configs/paper.toml                 # the [sky] regions
-python scripts/run_asymmetry.py --config configs/paper.toml --south 62H0    # one change
+python scripts/run_asymmetry.py --config configs/paper.toml --south 74H0
 ```
 
-Typos are caught: an unknown key or section stops the run and names it. To try
-another setup, copy the file (e.g. `configs/commonmask.toml`) instead of editing the
-paper baseline. Flags like `indep_cov` or `fit = "minuit"` that are switched on in a
-file cannot be switched off from the command line; use another file for that.
+Other setups start from this file and change only a few keys, with
+`base = "paper.toml"` at the top (see `configs/discs.toml`), so the paths are written
+once. An unknown key stops the run and names it.
 
-A cosmology can be given as:
+A cosmology can be written as:
 
-| Kind | Example | Defined in |
-|---|---|---|
-| preset | `74H0`, `1110omc`, `216As` | `hemcosmo/config.py` |
-| θ\* preset | `1110omc_thfix`, `1110omc_thmatch` | `configs/theta_presets.json` |
-| custom | `custom:H0=70,ns=0.95,name=mine` | written inline |
-| random | `random:7` | reproducible |
+| Kind | Example |
+|---|---|
+| preset (list in `costura/config.py`) | `fiducial` (Planck PR3 TT+lowE), `74H0`, `1110omc` |
+| custom | `custom:H0=70,ns=0.95,name=mine` |
+| random | `random:7` |
 
-Cache files are tagged with a hash of the parameter values, so two cosmologies can
-never share a cache.
+`--south` sets the cosmology of hemisphere 2; hemisphere 1 is `regions[0]` of the file.
 
----
-
-## Workflows
-
-### 1. Simulations (the measured effect)
+## Quick start
 
 ```bash
-python scripts/run_validation.py --config configs/paper.toml        # pipeline null test
-python scripts/run_asymmetry.py  --config configs/paper.toml --south 74H0
-nohup scripts/run_PRESETscan.sh > results/logs/scan_all_master.log 2>&1 &
-python scripts/plot_summary.py --cov_mode isotropic --indep_cov
-```
+# 1. null test: the same cosmology in both hemispheres
+python scripts/run_validation.py --config configs/paper.toml
 
-A South that is not cached costs 1000 new skies, about 1.5 h with 80 threads. Every run
-writes `results/<tag>/asym_<tag>_<key>_cov<mode>[_indepcov].{npz,log,pdf}`. The log
-starts with a header giving the date, host and exact command.
+# 2. one mixed sky: H0 = 74 in hemisphere 2 (1000 simulations)
+python scripts/run_asymmetry.py --config configs/paper.toml --south 74H0
 
-### 2. Predictions (the model, no simulations)
-
-```bash
+# 3. the analytic prediction of the same sky (no simulations)
 python scripts/run_prediction.py --config configs/paper.toml --south 74H0
-python scripts/run_prediction.py --config configs/paper.toml --scan          # [prediction] scan
-python scripts/plot_prediction.py --config configs/paper.toml                # + comparison with sims
 ```
 
-For each mixed sky it gives:
+Each run writes `results/<hemisphere1>_<hemisphere2>/asym_*.{npz,log,pdf}`; the log
+starts with the date, host and exact command. Simulated bandpowers are cached in
+`cache/` with a hash of the parameter values, so they are generated once and reused
+by every later run. Generating 1000 skies at N_side = 1024 takes about 1.5 h on 80
+cores; with the cache, a run takes 1–2 h (the nonlinear fits call CAMB serially).
 
-- p̄ (first order);
-- the second-order shift, both as a Fisher step on the exact ensemble mean and as a
-  zero-noise fit paired with the stitched null, i.e. the same definition as the scan;
-- its dilation and non-dilation parts;
-- ΔH0 split into its geometric and θ\* parts, the slope k, and κ_θ against κ_dil;
-- Q1, Q2 (with the variance term δν) and the patch test;
-- the same shift with A_L free.
-
-By default (`covariance = "sims"`) it reads the cached isotropic simulations, so its
-covariance is exactly the one the runs use. It never generates new simulations.
-`--covariance gaussian` needs none at all.
-
-#### Polarization (TTTEEE)
-
-There are no TE/EE simulations, so polarization is a prediction only. With TE or EE in
-the data vector the prediction switches to `binning = "theory"`: binned sky spectra,
-Gaussian multi-spectrum covariance (Knox, f_sky,eff of the mask, optional white noise)
-and the scalar mixture Σ_k a_k D(p_k). Run TT in the same mode as reference:
+## Reproducing paper 1
 
 ```bash
-python scripts/run_prediction.py --config configs/paper.toml --scan --binning theory              # TT reference
-python scripts/run_prediction.py --config configs/paper.toml --scan --spectra TT TE EE            # CV-limited
-python scripts/run_prediction.py --config configs/paper.toml --scan --spectra TT TE EE --noise planck
-python scripts/plot_spectra_compare.py --config configs/paper.toml
+bash scripts/run_paper1.sh                   # on one machine
+bash scripts/slurm/submit_paper1.sh          # on a SLURM cluster, one job per run
 ```
 
-- TT(theory) − TT(namaster): the cost of the approximations (no mode coupling, scalar
-  mixture, Gaussian covariance). It should be small: check it before reading the rest.
-- TTTEEE(theory) − TT(theory): the effect of polarization on the bias, on its
-  significance ΔH0/σ(H0) and on λ₂.
+This runs the validation, the 25 cosmologies of `[prediction] scan`, the analytic
+predictions, and then writes the figures (`paper_plots/`), the tables
+(`paper_plots/tables/*.tex`) and every number quoted in the text
+(`paper_plots/tables/numbers.txt`). `paper_plots/manifest.txt` lists the inputs of each
+figure.
 
-Output names carry a tag, e.g. `predscan_<north>_<key>_gaussian_TTTEEE_theory_planck.npz`;
-the TT pseudo-C_l files keep their old names. The stitched-null fit is computed once per
-geometry and reused for every sky of a scan.
+## Other setups
 
-### 3. Causal test: injections that preserve θ\*
+- **Quadrants:** `--layout quad --regions fiducial 74H0 fiducial fiducial`.
+- **Discs** (the FG2021 horizons): `--config configs/discs.toml`.
+- **Polarization** (prediction only): `run_prediction.py --spectra TT TE EE`, optionally
+  `--noise planck`.
+- **θ\*-preserving cosmologies:** `scripts/make_theta_presets.py`, then
+  `1110omc_thfix`, `1110omc_thmatch` as regions.
+- **Inverse problem:** `scripts/solve_region.py` finds the cosmology a region needs for
+  the global fit to return a target.
+- **Real data:** maps of θ\* from disc-by-disc fits, see `observational/README.md`.
 
-```bash
-python scripts/make_theta_presets.py --config configs/paper.toml   # once; commit the JSON
-python scripts/run_prediction.py --config configs/paper.toml --scan \
-       --souths 1110omc 1110omc_thfix 1110omc_thmatch                # predicted, free
-nohup scripts/run_injections.sh > results/logs/injections_master.log 2>&1 &   # simulated
+## Code layout
+
+```
+configs/        paper.toml (the configuration), discs.toml, theta_presets.json
+costura/        the package
+  config, configfile     cosmologies, presets, reading the configuration
+  theory, masks, spectra CAMB spectra, masks and region windows, NaMaster bandpowers
+  sims                   cached simulations of mixed and isotropic skies
+  likelihood, response   Minuit fit and linear (Gauss-Newton) fit
+  expected, analysis     exact mean of a mixed sky; per-sky fits and tests Q1, Q2
+  acoustic               θ* and its derivatives
+  fisher, prediction     analytic prediction (fisher.py is pure numpy and unit-tested)
+scripts/        run_* (computations), plot_* and make_paper_* (figures, tables)
+observational/  θ* maps of the real sky (own README)
+tests/          pytest suite on a toy spectrum (no CAMB or NaMaster runs)
 ```
 
-`<src>_thfix` keeps ω_c of the source but re-solves H0 so that θ\* is the fiducial
-one (Var_w = 0). `<src>_thmatch` is a pure H0 shift with the same Var_w as the source.
+## Citation
 
-### 4. FG2021 horizons as regions
-
-`configs/discs.toml` sets `[sky] layout = "discs"`: region `R` is the rest of the sky and
-`H1`, `H2`, `H3` are discs at the FG2021 centres (their Table 2) with the parameters of
-their Fig. 28 (presets `H1`, `H2`, `H3`; `FGall` is their all-sky mean). The disc radius
-is 30° (the 60°-diameter discs of the parameter maps) by default; FG2021 also quote
-horizon sizes of about 60°, 70° and 40° (`disc_radius_deg = [60, 70, 40]`; overlaps go
-to the disc a point is deepest in). The mask is the Planck common mask: the disc edges
-cannot be hidden by bands, so the stitching deficit is larger than with hemispheres
-(printed by `[weights]`; the paired null removes it).
-
-```bash
-python scripts/plot_maps.py      --config configs/discs.toml                 # check the windows first
-python scripts/run_prediction.py --config configs/discs.toml                 # Fisher, no sims
-python scripts/run_asymmetry.py  --config configs/discs.toml                 # sims
-python scripts/solve_region.py   --config configs/discs.toml --regions ? H1 H2 H3 --solve R
-python scripts/make_mixed_maps.py --config configs/discs.toml --nmaps 100     # maps for a disc pipeline
-```
-
-Quadrants with the same horizons: `--config configs/paper.toml --layout quad --regions
-fiducial H1 H3 H2` (NE = PR3, NW = H1, SE = H3, SW = H2).
-
-### 5. Observational
-
-See `observational/README.md`. It covers the FG2021 Eq. (4) check (parts 0 and 1 need
-no data), the expected disc maps of an injected sky, and the θ\* maps from disc fits of
-the data and of simulations.
-
-### 6. Paper
-
-```bash
-cd paper && latexmk -pdf hemicosmo_draft.tex
-```
-
-Numbers in blue are preliminary (scan of October 2026, or code output). Items in red
-are TODOs.
-
----
-
-## Git basics for this project
-
-The project lives in two places (the laptop and `milan01`) plus GitHub. Rule: **code
-moves only through git; data never does** (`cache/`, `results/` and
-`results_archive/` are ignored).
-
-```bash
-git status                       # what changed?
-git diff hemcosmo/acoustic.py    # how?
-git log --oneline -15            # recent history
-
-# work on a branch, merge when it runs
-git switch -c paper-predictions
-git add hemcosmo/fisher.py scripts/run_prediction.py
-git commit -m "Fisher predictions of the mixed-sky bias"
-git push -u origin paper-predictions
-git switch main && git merge paper-predictions && git push
-
-# keep the two machines in sync
-git pull                         # on milan01, before launching a run
-git push                         # on the laptop, after committing
-
-# undo
-git restore file.py              # discard uncommitted changes to a file
-git revert <commit>              # undo a pushed commit with a new one
-
-# mark the code version of a set of results
-git tag -a paper-v1 -m "code used for the submitted version" && git push --tags
-```
-
-Before a long run on `milan01`, run `git pull` and `git log -1`. The commit hash then
-appears in your notes, and the command appears in the run's log header.
-
----
+If you use COSTURA, please cite Toscano et al. (2027, in prep.).
 
 ## References
 
-- Fosalba & Gaztañaga (2021), MNRAS 504, 5840 — [arXiv:2011.00910](https://arxiv.org/abs/2011.00910)
-- Toscano et al. (2025), PRD 111, 083528 — [arXiv:2410.24026](https://arxiv.org/abs/2410.24026)
-- Planck Int. LI (2017) — [arXiv:1608.02487](https://arxiv.org/abs/1608.02487)
-- Full list in `paper/references.bib`. Entries marked `VERIFY` need checking.
+- Fosalba & Gaztañaga (2021), MNRAS 504, 5840 (FG2021), [arXiv:2011.00910](https://arxiv.org/abs/2011.00910)
+- Toscano et al. (2025), PRD 111, 083528 (T2025), [arXiv:2410.24026](https://arxiv.org/abs/2410.24026)
+- NaMaster: Alonso et al. (2019), MNRAS 484, 4127
+- CAMB: Lewis, Challinor & Lasenby (2000), ApJ 538, 473

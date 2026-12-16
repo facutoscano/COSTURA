@@ -1,11 +1,11 @@
 """
-Fisher algebra of a blind fit to a mixed sky (pure numpy/scipy, no CAMB, no NaMaster).
+Fisher algebra of a global fit to a mixed sky (pure numpy/scipy, no CAMB, no NaMaster).
 
 Everything here takes arrays (bandpowers, Jacobians, covariances) and returns numbers,
 so it can be unit-tested with a toy spectrum (tests/test_fisher.py). The CAMB/NaMaster
 side that produces those arrays from a configuration lives in prediction.py.
 
-Notation (same as the paper draft, paper/hemicosmo_draft.tex)
+Notation (same as the paper, Toscano et al. in prep.)
 -------------------------------------------------------------
   d, D(p)   bandpowers (n_b) and model; p the fit-basis vector (n parameters)
   C, C^-1   bandpower covariance; C^-1 includes the Hartlap factor alpha
@@ -13,7 +13,7 @@ Notation (same as the paper draft, paper/hemicosmo_draft.tex)
   F         A^T C^-1 A;   M = F^-1 A^T C^-1  (frozen linear estimator);  sigma = sqrt(diag F^-1)
   P_perp    1 - A M  (projector on the residual space, rank nu = n_b - n)
   a_k, w_k  region weights in the pseudo-C_l and their normalization w_k = a_k / sum a
-  pbar      sum_k w_k p_k  (first-order prediction of the blind fit)
+  pbar      sum_k w_k p_k  (first-order prediction of the global fit)
   S         sum_k w_k (p_k - pbar)(p_k - pbar)^T  (weighted covariance of the regions)
   Var_w     g^T S g = weighted variance of ln theta_* between regions
 
@@ -120,7 +120,7 @@ def normalized_weights(a) -> tuple:
 
 def mean_params(vectors, w) -> np.ndarray:
     """
-    pbar = sum_k w_k p_k  (first-order prediction of the blind full-sky fit)
+    pbar = sum_k w_k p_k  (first-order prediction of the global full-sky fit)
     """
     return np.asarray(w, float) @ np.asarray(vectors, float)
 
@@ -150,7 +150,7 @@ def hessian_contraction(H, S) -> np.ndarray:
 
 def second_order_taylor(est: Estimator, H, S) -> np.ndarray:
     """
-    (1/2) M (H:S): the second-order shift of the blind fit from the Taylor expansion
+    (1/2) M (H:S): the second-order shift of the global fit from the Taylor expansion
     """
     return 0.5 * est.M @ hessian_contraction(H, S)
 

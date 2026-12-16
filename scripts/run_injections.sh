@@ -16,7 +16,7 @@
 #   nohup scripts/run_injections.sh > results/logs/injections_master.log 2>&1 &
 
 source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate hemicosmo
+conda activate costura
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

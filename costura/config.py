@@ -15,13 +15,11 @@ import hashlib
 from dataclasses import dataclass, field, asdict, replace
 import numpy as np
 
-#%% Folders
-DATA_DIR = "/home/ftoscano/Doctorado/Data/CMB/PLANCK/Temperature"
-COMMON_MASK = os.path.join(DATA_DIR, "Common_mask_Temperature_2048.fits")
-
+#%% Folders (defaults; the config file [paths] overrides them)
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_DIR = os.path.join(PROJECT_DIR, "results")
 CACHE_DIR = os.path.join(PROJECT_DIR, "cache")
+COMMON_MASK = ""     # set [paths] data_dir / common_mask in configs/paper.toml
 
 #Parameter vector
 PARAM_NAMES = ["H0", "ombh2", "omch2", "ns", "As_tau"]

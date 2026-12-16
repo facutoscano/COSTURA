@@ -26,9 +26,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import RESULTS_DIR, RunConfig, PARAM_NAMES
-from hemcosmo.likelihood import LIMITS
-from hemcosmo.scanio import (load_runs, sigma_ref, fit_even_odd, PANEL_OF, LABELS6,
+from costura.config import RESULTS_DIR, RunConfig, PARAM_NAMES
+from costura.likelihood import LIMITS
+from costura.scanio import (load_runs, sigma_ref, fit_even_odd, PANEL_OF, LABELS6,
                              PARAM_TO_IDX, SYMB)
 
 _MASK_COLORS = ["#1d6fb8", "#c1121f", "#2a9d3a", "#e08214", "#6a3d9a", "#00838f"]
@@ -41,7 +41,7 @@ def common_south_weight(nside, blend, apod, param="ns"):
       shape parameters: a_S/(a_N+a_S);  amplitude As_tau: a_S
     """
     try:
-        from hemcosmo.masks import build_mask, layout_weights
+        from costura.masks import build_mask, layout_weights
         cfg = RunConfig(nside=nside, apod_deg=apod, blend_width_deg=blend)
         w = layout_weights(cfg, build_mask(cfg, verbose=False), verbose=False)
         return float(w["a_indep"][1] if param == "As_tau" else w["wbar_indep"][1])

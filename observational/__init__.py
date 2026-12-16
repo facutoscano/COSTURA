@@ -1,5 +1,5 @@
 """
-Observational side of HemiCosmo: maps of the acoustic scale built from disc-by-disc
+Observational side of COSTURA: maps of the acoustic scale built from disc-by-disc
 parameter fits of the real CMB (FG2021 / T2025 style) and of isotropic simulations.
 
 Modules

@@ -127,9 +127,9 @@ class ExpectedModel:
     def response(self, theta_fid, tau, cov, nsims_cov, sel, steps=DEFAULT_STEPS,
                  verbose: bool = True) -> dict:
         """
-        First-order response of the blind full-sky fit to each region's parameters:
+        First-order response of the global full-sky fit to each region's parameters:
             theta_eff ~= theta_base + sum_k R_k (theta_k - theta_fid)
-        theta_base: blind fit to the all-fiducial composite (stitching baseline);
+        theta_base: global fit to the all-fiducial composite (stitching baseline);
         the estimator is linearized at theta_base (this is what fixes the
         a_S vs a_S/(a_N+a_S) slope issue). R_k -> wbar_k * Identity at first order;
         diag(R_k)/wbar_k is the efficiency eta, off-diagonals the cross-responses.
@@ -201,7 +201,7 @@ class ExpectedModel:
                      tau, cov, nsims_cov, sel, n_refine: int = 4,
                      tol_sigma: float = 0.02, verbose: bool = True):
         """
-        Find the cosmology of region `solve_idx` such that the blind full-sky fit
+        Find the cosmology of region `solve_idx` such that the global full-sky fit
         of the composite returns `target` (5-vector). Linear solution through R,
         then Newton refinement with the exact expected bandpowers + nonlinear fit.
         Entries of region_vectors[solve_idx] are ignored (initial guess from R).

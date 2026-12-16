@@ -23,10 +23,10 @@ import argparse
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import FIDUCIAL, get_cosmo, PROJECT_DIR
-from hemcosmo.configfile import load
-from hemcosmo.acoustic import lntheta, sensitivities
-from hemcosmo.injections import build_registry, write_registry, companions, REGISTRY_DEFAULT
+from costura.config import FIDUCIAL, get_cosmo, PROJECT_DIR
+from costura.configfile import load
+from costura.acoustic import lntheta, sensitivities
+from costura.injections import build_registry, write_registry, companions, REGISTRY_DEFAULT
 
 
 def main(a):

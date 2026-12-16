@@ -5,7 +5,7 @@ Mixed-sky realizations and their power spectra (paper figure).
 For each of --nreal realizations of the composite sky  T = sum_k W_k T_k  (one column
 per realization) it shows:
   row 1  the masked map, with the region boundaries (solid) and a 30 deg graticule (dotted);
-  row 2  its decoupled bandpowers D_b (the data vector of the blind fit) against the
+  row 2  its decoupled bandpowers D_b (the data vector of the global fit) against the
          spectrum of each region and the expected spectrum of the mixed sky;
   row 3  residuals with respect to the expected mixed spectrum, in per cent, with the
          Gaussian (Knox) 1-sigma band of a single sky.
@@ -39,14 +39,14 @@ from matplotlib.gridspec import GridSpec
 from matplotlib.colors import ListedColormap
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import RunConfig, LAYOUTS, get_cosmo
-from hemcosmo.masks import (subtract_monopole, build_mask, hemisphere_windows,
+from costura.config import RunConfig, LAYOUTS, get_cosmo
+from costura.masks import (subtract_monopole, build_mask, hemisphere_windows,
                             quadrant_windows, layout_windows, layout_weights,
                             region_weights, transfer_function)
-from hemcosmo.spectra import (make_binning, get_workspace, analysis_bin_sel,
+from costura.spectra import (make_binning, get_workspace, analysis_bin_sel,
                               bandpowers_from_map, bandpowers_from_theory)
-from hemcosmo.sims import composite_map, _make_seeds, _unique_cls
-from hemcosmo.configfile import (parse_with_config, add_path_arguments, runconfig_kwargs_from_args,
+from costura.sims import composite_map, _make_seeds, _unique_cls
+from costura.configfile import (parse_with_config, add_path_arguments, runconfig_kwargs_from_args,
                                  add_disc_arguments, disc_kwargs_from_args)
 
 REGION_COLORS = ["#1d6fb8", "#c1121f", "#6a994e", "#e09f3e", "#7b2cbf", "#2a9d8f"]
@@ -191,7 +191,7 @@ def expected_spectra(cfg, mask, cosmos, ucls, cl_ids, a, use_coupling):
     tl = transfer_function(cfg)
     D_reg = [bandpowers_from_theory(ucls[i], wsp, binning, beam=tl)[sel] for i in cl_ids]
     if use_coupling:
-        from hemcosmo.expected import ExpectedModel
+        from costura.expected import ExpectedModel
         em = ExpectedModel(cfg, mask, binning, wsp, tl, shared=(cfg.phase_mode == "shared"))
         D_mix = em.bandpowers_from_cls([ucls[i] for i in cl_ids])[sel]
         how = "exact (window coupling)"

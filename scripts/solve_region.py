@@ -1,10 +1,10 @@
 """
-Inverse problem: which cosmology must region X have so that the blind full-sky
+Inverse problem: which cosmology must region X have so that the global full-sky
 fit of the composite returns a target (PR3 by default)?
 
 Uses the analytic expected bandpowers (no sims): linear solution through the
 response matrices, then Newton refinement with the exact expected spectrum and
-the same blind fit. Prints a 'custom:' spec you can pass to run_asymmetry.py to
+the same global fit. Prints a 'custom:' spec you can pass to run_asymmetry.py to
 check it with simulations.
 
 --target fiducial : the global fit must return PR3 itself. With independent phases
@@ -30,14 +30,14 @@ import argparse
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import RunConfig, FIDUCIAL, LAYOUTS, PARAM_NAMES, get_cosmo, cosmo_from_fit
-from hemcosmo.configfile import (parse_with_config, add_path_arguments, runconfig_kwargs_from_args,
+from costura.config import RunConfig, FIDUCIAL, LAYOUTS, PARAM_NAMES, get_cosmo, cosmo_from_fit
+from costura.configfile import (parse_with_config, add_path_arguments, runconfig_kwargs_from_args,
                                  add_disc_arguments, disc_kwargs_from_args)
-from hemcosmo.masks import transfer_function, build_mask
-from hemcosmo.spectra import make_binning, get_workspace, analysis_bin_sel
-from hemcosmo.sims import get_or_generate_region_sims, covariance
-from hemcosmo.expected import ExpectedModel
-from hemcosmo.logutil import tee_output
+from costura.masks import transfer_function, build_mask
+from costura.spectra import make_binning, get_workspace, analysis_bin_sel
+from costura.sims import get_or_generate_region_sims, covariance
+from costura.expected import ExpectedModel
+from costura.logutil import tee_output
 
 
 def main(args):
@@ -72,7 +72,7 @@ def run(args, cfg, labels, b, cosmos, stem):
     sel = analysis_bin_sel(binning, cfg)
     tl = transfer_function(cfg)
 
-    # covariance: the blind analyst's one (isotropic by default)
+    # covariance: the one assumed by the fit (isotropic by default)
     iso = args.cov_mode == "isotropic"
     N = cfg.nsims
     allb = get_or_generate_region_sims(2 * N if args.indep_cov else N,

@@ -7,8 +7,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
-from hemcosmo.config import FIDUCIAL
-from hemcosmo.acoustic import lntheta, H0_from_lntheta
+from costura.config import FIDUCIAL
+from costura.acoustic import lntheta, H0_from_lntheta
 from observational.sphere import pix2vec_ring
 from observational.discfits import write_discfits, load_discfits
 from observational.thetamaps import acoustic_maps, map_statistics, compare_to_null, variance_bound

@@ -2,7 +2,7 @@
 theta_*-preserving and theta_*-matched injections.
 
 Purpose: a causal test of the second-order mechanism. The second-order bias of the
-blind full-sky fit is predicted to be driven by Var_w(ln theta_*), the weighted variance
+global full-sky fit is predicted to be driven by Var_w(ln theta_*), the weighted variance
 of the acoustic scale between regions. For a source preset that moves theta_* (e.g. a
 South with a different omega_c), we build two companions:
 

@@ -1,4 +1,4 @@
-name: hemicosmo
+name: costura
 channels:
   - conda-forge
 dependencies:

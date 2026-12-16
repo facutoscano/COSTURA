@@ -1,27 +1,28 @@
 # =====================================================================================
-# HemiCosmo — single configuration file
+# COSTURA — configuration file (the setup of paper 1)
 # =====================================================================================
-# Every script accepts   --config configs/paper.toml
+# This is the only file you need to edit. Every script reads it:
+#     python scripts/run_asymmetry.py --config configs/paper.toml --south 74H0
 # Precedence:  command-line flag  >  this file  >  built-in default.
-# So you can keep this file as the paper baseline and override one thing at a time:
-#     python scripts/run_asymmetry.py --config configs/paper.toml --south 62H0
+# Other setups start from this one with  base = "paper.toml"  (see configs/discs.toml),
+# so the paths below are set once.
 #
 # Units: angles in degrees, H0 in km/s/Mpc, omega_x = Omega_x h^2.
-# Cosmology specs (regions, scans) can be:
-#     a preset name             "74H0", "1110omc", ...           (hemcosmo/config.py)
-#     a theta_*-preset name     "1110omc_thfix", "1110omc_thmatch" (configs/theta_presets.json)
-#     a custom spec             "custom:H0=70,ns=0.95,name=myname"
-#     a reproducible random     "random:7"
+# A cosmology (regions, scan) can be:
+#     a preset              "74H0", "1110omc", ...          (list: costura/config.py)
+#     a theta_* preset      "1110omc_thfix", "1110omc_thmatch" (configs/theta_presets.json)
+#     a custom one          "custom:H0=70,ns=0.95,name=myname"
+#     a random one          "random:7"
 # =====================================================================================
 
 [paths]
-# Folder with the Planck temperature products (only the common mask is read, and only
-# when geometry.mask = "common").
-data_dir    = "/home/ftoscano/Doctorado/Data/CMB/PLANCK/Temperature"
-common_mask = "Common_mask_Temperature_2048.fits"     # relative to data_dir
-# Relative paths below are relative to the project root.
-results_dir = "results"
-cache_dir   = "cache"
+# Relative paths are relative to the project folder; absolute paths also work.
+results_dir = "results"     # outputs of every run (npz, logs, figures)
+cache_dir   = "cache"       # simulations, NaMaster workspaces, masks (reused by all runs)
+# Planck temperature common mask (Planck Legacy Archive). Only read when
+# geometry.mask = "common"; the paper-1 setup (mask = "naive") does not need it.
+data_dir    = "data"
+common_mask = "COM_Mask_CMB-common-Mask-Int_2048_R3.00.fits"   # file name, inside data_dir
 
 [geometry]
 nside         = 1024
@@ -36,21 +37,21 @@ beam_fwhm_deg = 0.0
 # mask = "common" : Planck common temperature mask (paths.common_mask)
 # mask = "none"   : full sky
 mask          = "naive"
-naive_mask_h  = 6.0         # |b| <= 6 deg removed (hides the N/S seam at b = 0)
+naive_mask_h  = 6.0         # |b| <= 6 deg removed (hides the seam at b = 0)
 naive_mask_v  = 6.0         # great-circle band around the meridian l0 (quadrants)
 naive_l0_deg  = 0.0
 
 [sky]
-layout     = "hemi"         # "hemi" (N, S), "quad" (NE, NW, SE, SW) or "discs"
+layout     = "hemi"         # "hemi" (2 hemispheres), "quad" (4 quadrants) or "discs"
                             # (R + one region per disc: see configs/discs.toml)
 phase_mode = "independent"  # "independent" (causally disconnected) or "shared"
 regions    = ["fiducial", "fiducial"]   # one spec per region, in layout order
 
 [sims]
 nsims     = 1000            # per ensemble (mixed sky, null, isotropic)
-n_threads = 80              # parallel workers (capped at the logical CPUs)
+n_threads = 8               # parallel workers to generate simulations (capped at the CPUs)
 seed      = 1234            # changing it changes every cache file name/metadata
-cov_mode  = "isotropic"     # covariance of the blind analyst: "isotropic" or "stitched"
+cov_mode  = "isotropic"     # covariance assumed by the fit: "isotropic" or "stitched"
 indep_cov = true            # covariance from an independent set of nsims (out-of-sample)
 fit       = "minuit"        # "minuit" (nonlinear) or "linear" (damped Gauss-Newton)
 expected  = true            # analytic ensemble mean + response matrices in run_asymmetry

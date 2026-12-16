@@ -1,8 +1,8 @@
 # observational/ — acoustic-scale maps of the real CMB
 
-This folder holds the observational side of HemiCosmo. It is kept apart from the
-simulation package `hemcosmo/`, and it only borrows one thing from it: the definition
-of the acoustic scale θ\* (`hemcosmo/acoustic.py`).
+This folder holds the observational side of COSTURA. It is kept apart from the
+simulation package `costura/`, and it only borrows one thing from it: the definition
+of the acoustic scale θ\* (`costura/acoustic.py`).
 
 ## The question
 
@@ -10,17 +10,17 @@ FG2021 and T2025 fit ΛCDM in 60° discs and find coherent "horizons" in the map
 H0 and ω_c. CMB data constrain θ\* = r_s/D_M very well and H0 only through θ\*. So a
 change in a disc's H0 can come from two sources:
 
-- **the θ\* part.** The peaks really move. This is a geometric effect, such as
-  anisotropic expansion, a very large-scale lensing convergence or our own motion.
-- **the geometric slide.** H0 slides along the θ\* = const degeneracy, dragged by ω_b
+- **the geometric part (θ\*).** The peaks really move. This is a geometric effect, such
+  as anisotropic expansion, a very large-scale lensing convergence or our own motion.
+- **the density part.** H0 slides along the θ\* = const degeneracy, dragged by ω_b
   and ω_c. Estimation noise, cosmic variance and additive foregrounds all act along
   this direction, because it is the worst-measured one.
 
 For each disc we split ΔH0 exactly as
 
     ΔH0 = H0_geo + H0_theta
-    H0_geo   = H0(θ_ref; ω_b, ω_c) − ⟨H0⟩    (slide along θ* = const)
-    H0_theta = H0 − H0(θ_ref; ω_b, ω_c)      (shift of the peak positions)
+    H0_geo   = H0(θ_ref; ω_b, ω_c) − ⟨H0⟩    density part: slide along θ* = const
+    H0_theta = H0 − H0(θ_ref; ω_b, ω_c)      geometric part: shift of the peak positions
 
 Then we ask which part carries the horizons, comparing the data against simulations
 processed in exactly the same way.

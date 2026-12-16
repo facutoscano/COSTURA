@@ -9,7 +9,7 @@
 #   FRESH=1 bash scripts/run_paper1.sh              # move results + cached sims aside and
 #                                                   # regenerate everything (~2 days, 80 thr)
 #   STAGES="prediction plots tables" bash scripts/run_paper1.sh     # only some stages
-#   PAPER_DIR=~/papers/hemicosmo1 bash scripts/run_paper1.sh        # also copy figures and
+#   PAPER_DIR=~/papers/costura1 bash scripts/run_paper1.sh        # also copy figures and
 #                                                                   # tables into the paper
 #   SOUTHS="74H0 62H0" STAGES=asym bash scripts/run_paper1.sh        # only some cosmologies
 #   NTHREADS=56 ...           # sim workers (default: [sims] n_threads of the config)

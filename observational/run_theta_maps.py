@@ -26,9 +26,9 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from hemcosmo.config import PROJECT_DIR                                     # noqa: E402
-from hemcosmo.configfile import load                                        # noqa: E402
-from hemcosmo.logutil import tee_output                                     # noqa: E402
+from costura.config import PROJECT_DIR                                     # noqa: E402
+from costura.configfile import load                                        # noqa: E402
+from costura.logutil import tee_output                                     # noqa: E402
 from observational.discfits import load_discfits                            # noqa: E402
 from observational.sphere import ang2vec                                     # noqa: E402
 from observational.thetamaps import (acoustic_maps, map_statistics, compare_to_null,  # noqa: E402
@@ -155,7 +155,7 @@ def plot(maps, st, df, path):
         f2 = path.replace(".png", "_mollview.png")
         fig = plt.figure(figsize=(12, 3.6))
         for i, (key, lab) in enumerate((("dlntheta", r"$\Delta\ln\theta_*$"),
-                                        ("H0_geo", r"$H_0^{\rm geo}$"),
+                                        ("H0_geo", r"$H_0^{\rm dens}$"),
                                         ("H0_theta", r"$H_0^{\theta}$"))):
             m = np.where(maps["valid"][0], maps[key][0], hp.UNSEEN)
             hp.mollview(m, nest=False, sub=(1, 3, i + 1), title=f"data: {lab}", fig=fig.number)

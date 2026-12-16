@@ -26,8 +26,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import PARAM_NAMES                                    # noqa: E402
-from hemcosmo.configfile import (parse_with_config, add_geometry_arguments,  # noqa: E402
+from costura.config import PARAM_NAMES                                    # noqa: E402
+from costura.configfile import (parse_with_config, add_geometry_arguments,  # noqa: E402
                                  runconfig_from_args)
 
 MARK = {"H0": "o", "ombh2": "s", "omch2": "D", "ns": "^", "As_tau": "v"}

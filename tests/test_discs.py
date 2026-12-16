@@ -8,9 +8,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 import stubs; stubs.install()
 import pytest
-from hemcosmo.discs import disc_partition, lb_to_vec
-from hemcosmo.config import RunConfig, FG_HORIZON_CENTERS, get_cosmo
-from hemcosmo.configfile import disc_kwargs, load, run_config
+from costura.discs import disc_partition, lb_to_vec
+from costura.config import RunConfig, FG_HORIZON_CENTERS, get_cosmo
+from costura.configfile import disc_kwargs, load, run_config
 
 ROOT = os.path.dirname(HERE)
 RNG = np.random.default_rng(3)

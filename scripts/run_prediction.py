@@ -7,7 +7,7 @@ For each mixed sky it prints and saves (results/prediction/):
   - second order      : one Fisher step at pbar on the exact ensemble mean, and the
                         zero-noise fit paired with the stitched null (same definition as
                         the scan: (p_hat - p_hat_null) - (pbar - p_fid))
-  - mechanism         : dilation / non-dilation parts, Delta H0 = geometric + theta_*,
+  - mechanism         : dilation / non-dilation parts, Delta H0 = density + geometric (theta_*),
                         k = Delta H0 / Var_w, kappa_theta vs kappa_dil
   - detectability     : Q1, Q2 (+ delta_nu), patch test (separate N/S fits)
   - extension         : the same with A_L free
@@ -37,12 +37,12 @@ import argparse
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import get_cosmo, FIDUCIAL, PARAM_NAMES
-from hemcosmo.configfile import (parse_with_config, add_geometry_arguments,
+from costura.config import get_cosmo, FIDUCIAL, PARAM_NAMES
+from costura.configfile import (parse_with_config, add_geometry_arguments,
                                  runconfig_from_args, regions_from_args)
-from hemcosmo.prediction import (setup_geometry, predict, save_prediction,
+from costura.prediction import (setup_geometry, predict, save_prediction,
                                  add_data_mode_arguments, data_mode_from_args)
-from hemcosmo.logutil import tee_output
+from costura.logutil import tee_output
 
 
 def out_stem(cfg, covariance, label, tag=""):

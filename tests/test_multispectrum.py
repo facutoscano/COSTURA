@@ -8,9 +8,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 import stubs; stubs.install()
 import toy_spectrum as toy
-from hemcosmo import prediction as P
-from hemcosmo import fisher as F
-from hemcosmo.config import FIDUCIAL, get_cosmo
+from costura import prediction as P
+from costura import fisher as F
+from costura.config import FIDUCIAL, get_cosmo
 import test_prediction_toy as T
 
 

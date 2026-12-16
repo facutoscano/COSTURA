@@ -9,7 +9,7 @@ set -euo pipefail
 
 # ---- environment (edit CONDA_SH / CONDA_ENV in submit_paper1.sh or here)
 source "${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}"
-conda activate "${CONDA_ENV:-hemicosmo}"
+conda activate "${CONDA_ENV:-costura}"
 cd "$SLURM_SUBMIT_DIR"
 
 # one worker per allocated CPU; numpy/NaMaster single-threaded inside each worker

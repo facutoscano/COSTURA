@@ -22,8 +22,8 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from hemcosmo.config import get_cosmo, PROJECT_DIR                         # noqa: E402
-from hemcosmo.configfile import (parse_with_config, add_geometry_arguments,  # noqa: E402
+from costura.config import get_cosmo, PROJECT_DIR                         # noqa: E402
+from costura.configfile import (parse_with_config, add_geometry_arguments,  # noqa: E402
                                  runconfig_from_args, regions_from_args)
 from observational.injection_truth import expected_disc_maps               # noqa: E402
 
@@ -31,7 +31,7 @@ from observational.injection_truth import expected_disc_maps               # noq
 def lowres_mask(cfg, nside_pix):
     try:
         import healpy as hp
-        from hemcosmo.masks import build_mask
+        from costura.masks import build_mask
         return hp.ud_grade(build_mask(cfg, verbose=False), nside_pix)
     except Exception as e:                                   # no healpy / no mask file
         print(f"[truth] mask not used ({type(e).__name__}): full sky")

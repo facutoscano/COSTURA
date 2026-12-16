@@ -5,12 +5,12 @@ Given a configuration (geometry, layout, region cosmologies) this module predict
 the simulation pipeline (scripts/run_asymmetry.py) should measure, using the model that
 the scan has validated:
 
-  1. first order   : the blind fit returns pbar = sum_k w_k p_k
+  1. first order   : the global fit returns pbar = sum_k w_k p_k
   2. second order  : p_hat - pbar = M [E/sum(a) - D(pbar)]   (exact mean, one Fisher step)
                      and, optionally, a zero-noise nonlinear fit of the exact mean,
                      paired with the all-fiducial stitched sky exactly like the scan
   3. mechanism     : pure-dilation part (1/2)(G:S) M D' + (1/2) Var_w M D'', kappa_dil,
-                     and the split of Delta H0 into a geometric part and a theta_* part
+                     and the split of Delta H0 into a density part and a geometric (theta_*) part
   4. detectability : Q1 and Q2 noncentralities, the Q2 variance term delta_nu, the
                      predicted powers, and the first-order patch test (separate fits)
   5. extensions    : the same second-order shift with extra free parameters (A_L)
@@ -29,8 +29,8 @@ Data vectors
       is a prediction only. Run TT in this mode too: TT(theory) vs TT(namaster) measures
       the cost of the approximation, TTTEEE(theory) vs TT(theory) the effect of polarization.
 
-    from hemcosmo.configfile import load, run_config
-    from hemcosmo.prediction import setup_geometry, predict, print_prediction
+    from costura.configfile import load, run_config
+    from costura.prediction import setup_geometry, predict, print_prediction
     s = load("configs/paper.toml"); cfg = run_config(s)
     geo = setup_geometry(cfg, covariance="sims")
     pred = predict(geo, [get_cosmo("fiducial"), get_cosmo("74H0")])
@@ -521,7 +521,9 @@ def predict(geo: Geometry, cosmos, extra_params=("Alens",), fit: str | None = "l
     var_w = F.weighted_variance(lnth, w)
     g = sensitivities5(pbar, method=theta_method)
     G = np.zeros((5, 5))
-    G[:3, :3] = hessian3(*pbar[:3], method=theta_method)
+    # second differences of ln theta_*: always the semi-analytic backend (CAMB's numerical
+    # noise ruins finite-difference curvatures)
+    G[:3, :3] = hessian3(*pbar[:3], method="hs96")
 
     # ---- exact mean and second order (one Fisher step at pbar)
     E_raw = mixture_mean(geo, cosmos)
@@ -629,8 +631,8 @@ def print_prediction(o: dict) -> None:
         print(_row("2nd order, paired fit [sigma]", o["dp_fit_sig"], "{:+11.4f}"))
     print(_row("  dilation part      [sigma]", o["dp_dilation"] / o["sigma"], "{:+11.4f}"))
     print(_row("  non-dilation part  [sigma]", o["dp_nondilation"] / o["sigma"], "{:+11.4f}"))
-    print(f"\n  Delta H0 (one step) = {o['dp_onestep'][0]:+.4f} km/s/Mpc = geometric "
-          f"{o['h0_geo']:+.4f} + theta_* {o['h0_theta']:+.4f};   k = Delta H0/Var_w = "
+    print(f"\n  Delta H0 (one step) = {o['dp_onestep'][0]:+.4f} km/s/Mpc = density "
+          f"{o['h0_geo']:+.4f} + geometric {o['h0_theta']:+.4f};   k = Delta H0/Var_w = "
           f"{o['k_H0']:+.4g}")
     if "kappa_theta" in o:
         print(f"  kappa_theta = {o['kappa_theta']:+.3f}   kappa_dil (pure dilation) = "

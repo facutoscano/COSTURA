@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-All the figures of the HemiCosmo paper, from one configuration file.
+All the figures of the COSTURA paper, from one configuration file.
 
     python scripts/make_paper_plots.py                              # configs/paper.toml
     python scripts/make_paper_plots.py --config configs/other.toml  # another setup
@@ -84,9 +84,9 @@ from scipy import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from hemcosmo.config import FIDUCIAL, PARAM_NAMES, get_cosmo          # noqa: E402
-from hemcosmo.configfile import load, run_config, region_specs       # noqa: E402
-from hemcosmo.acoustic import lntheta, sensitivities                  # noqa: E402
+from costura.config import FIDUCIAL, PARAM_NAMES, get_cosmo          # noqa: E402
+from costura.configfile import load, run_config, region_specs       # noqa: E402
+from costura.acoustic import lntheta, sensitivities                  # noqa: E402
 
 # ----------------------------------------------------------------------------- style
 COL_W, FULL_W = 3.375, 7.0          # PRD single / double column width [in]
@@ -328,7 +328,7 @@ class Setup:
 
 def _pred_tag(ps):
     """
-    Same suffix as hemcosmo.prediction.pred_tag (not imported: it needs CAMB)
+    Same suffix as costura.prediction.pred_tag (not imported: it needs CAMB)
     """
     want = ps.get("spectra", ["TT"])
     spectra = tuple(X for X in ("TT", "TE", "EE") if X in want)
@@ -512,13 +512,13 @@ def fig1_compute(st, offset):
     try:
         import healpy as hp
         pm = _load_script("plot_maps")
-        from hemcosmo.masks import (build_mask, layout_windows, layout_weights,
+        from costura.masks import (build_mask, layout_windows, layout_weights,
                                     subtract_monopole)
-        from hemcosmo.spectra import bandpowers_from_map
-        from hemcosmo.sims import composite_map, _make_seeds, _unique_cls
+        from costura.spectra import bandpowers_from_map
+        from costura.sims import composite_map, _make_seeds, _unique_cls
     except ImportError as e:
         raise Missing(f"fig1 needs healpy, CAMB and NaMaster ({e}); run it in the "
-                      f"'hemicosmo' environment once, then the cache is enough")
+                      f"'costura' environment once, then the cache is enough")
     cfg = st.cfg
     if cfg.layout == "quad" and cfg.naive_mask_v is None:
         raise Missing("quad layout needs naive_mask_v (the E/W seams must be masked)")

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Single-parameter scans, two hemispheres:  North = fiducial,  South = one preset at a time.
-# Paper configuration: blind-analyst (isotropic) covariance estimated from an INDEPENDENT
+# Paper configuration: analysis (isotropic) covariance estimated from an INDEPENDENT
 # set of sims (--indep_cov), so every null distribution is out-of-sample.
 #
 # Every run writes its full log next to its npz:  results/fiducial_<S>/asym_..._covisotropic_indepcov.log
@@ -16,7 +16,7 @@
 #   nohup scripts/run_PRESETscan.sh > results/logs/scan_all_master.log 2>&1 &
 
 source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate hemicosmo
+conda activate costura
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

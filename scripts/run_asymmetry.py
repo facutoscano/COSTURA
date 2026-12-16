@@ -1,6 +1,6 @@
 """
 Mixed-sky run: the sky is split into K regions (layout), each with its own cosmology,
-and a blind analyst fits ONE full-sky LCDM.
+and an isotropic analysis fits ONE full-sky LCDM.
 
 Layouts (region order = order of --regions):
   hemi : N, S                 (v1 behaviour; --north/--south still work)
@@ -8,7 +8,7 @@ Layouts (region order = order of --regions):
 
 Two questions, two statistics:
   Q1  Is the mixed sky compatible with the fiducial (PR3) model?   chi^2 vs FIXED D_fid (no fit)
-  Q2  Can a blind analyst describe it as ONE LCDM sky?             chi^2 vs per-sky best-fit LCDM
+  Q2  Can an isotropic analysis describe it as ONE LCDM sky?             chi^2 vs per-sky best-fit LCDM
       (linearized at the effective fit; the fiducial-linearized version is also
        printed to show how much of it is Jacobian curvature, not physics)
 
@@ -38,20 +38,20 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hemcosmo.config import (RunConfig, FIDUCIAL, PARAM_NAMES, LAYOUTS, get_cosmo,
+from costura.config import (RunConfig, FIDUCIAL, PARAM_NAMES, LAYOUTS, get_cosmo,
                              cosmo_from_fit, OMNUH2_FIDUCIAL, PARAM_LABELS)
-from hemcosmo.theory import cosmology_to_cls, cosmology_to_sigma8, sigma8_gradient
-from hemcosmo.masks import transfer_function, build_mask, layout_weights
-from hemcosmo.spectra import make_binning, get_workspace, analysis_bin_sel, bandpowers_from_theory
-from hemcosmo.sims import get_or_generate_region_sims, covariance
-from hemcosmo.likelihood import fit_bandpowers, fit_to_dict, hartlap_factor
-from hemcosmo.response import compute_jacobian, linear_fit
-from hemcosmo.analysis import (bias_summary_regions, hypothesis_test, frequentist_asymmetry,
+from costura.theory import cosmology_to_cls, cosmology_to_sigma8, sigma8_gradient
+from costura.masks import transfer_function, build_mask, layout_weights
+from costura.spectra import make_binning, get_workspace, analysis_bin_sel, bandpowers_from_theory
+from costura.sims import get_or_generate_region_sims, covariance
+from costura.likelihood import fit_bandpowers, fit_to_dict, hartlap_factor
+from costura.response import compute_jacobian, linear_fit
+from costura.analysis import (bias_summary_regions, hypothesis_test, frequentist_asymmetry,
                                chi2_goodness_of_fit, derive_Omega_m, noncentral_power,
                                mean_consistency)
-from hemcosmo import plots
-from hemcosmo.logutil import tee_output
-from hemcosmo.configfile import (parse_with_config, add_path_arguments, runconfig_kwargs_from_args,
+from costura import plots
+from costura.logutil import tee_output
+from costura.configfile import (parse_with_config, add_path_arguments, runconfig_kwargs_from_args,
                                  add_disc_arguments, disc_kwargs_from_args)
 
 
@@ -211,7 +211,7 @@ def run(args, cfg, labels, cosmos, tag, outdir, stem):
     theta0 = FIDUCIAL.as_vector()
     Dl_fid, A = jac(theta0, cfg, wsp, binning, beam, sel)
 
-    ### Baseline: blind fit to the all-fiducial stitched sky
+    ### Baseline: global fit to the all-fiducial stitched sky
     null_fit = fit_mean(null_sims.mean(0), cov, cfg, wsp, binning, beam, sel, theta0, A, args.minuit)
     print("[mixed] stitched baseline fit: " +
           "  ".join(f"{n}={v:.4g}" for n, v in zip(PARAM_NAMES, null_fit["values"])))
@@ -271,7 +271,7 @@ def run(args, cfg, labels, cosmos, tag, outdir, stem):
           f"  (lambda_null={lam_q1_null:.2f}, lambda_mixed={lam_q1_asym:.2f})")
     hypothesis_test(chi2_null, np.median(chi2_asym), label="median mixed sky")
 
-    ### Q2: can a blind analyst describe it as one LCDM sky?
+    ### Q2: can an isotropic analysis describe it as one LCDM sky?
     Dl_ref, A_ref = jac(ref_fit["values"], cfg, wsp, binning, beam, sel)
     chi2_gof_null = chi2_goodness_of_fit(ref_sims, cov, A_ref, Dl_ref, nsims_cov=cfg.nsims)
     chi2_gof_asym = chi2_goodness_of_fit(asym_sims, cov, A_eff, Dl_eff, nsims_cov=cfg.nsims)
@@ -323,7 +323,7 @@ def run(args, cfg, labels, cosmos, tag, outdir, stem):
     ### Analytic expectation (optional)
     exp_out = {}
     if args.expected:
-        from hemcosmo.expected import ExpectedModel
+        from costura.expected import ExpectedModel
         em = ExpectedModel(cfg, mask, binning, wsp, beam, shared=(cfg.phase_mode == "shared"))
         E_null = em.bandpowers(fid_list)[sel]
         E_asym = em.bandpowers(cosmos)[sel]

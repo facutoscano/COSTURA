@@ -24,6 +24,11 @@ def load_common_mask(cfg: RunConfig, verbose: bool = True) -> np.ndarray:
             print(f"[masks] loading cached mask {cache}")
         return hp.read_map(cache, dtype=np.float64)
 
+    if not cfg.mask_path or not os.path.exists(cfg.mask_path):
+        raise FileNotFoundError(
+            f"Planck common mask not found ({cfg.mask_path or 'no path set'}). It is only "
+            f"needed with geometry.mask = 'common': set [paths] data_dir and common_mask in "
+            f"configs/paper.toml, or use mask = 'naive'.")
     if verbose:
         print(f"[masks] reading {cfg.mask_path}")
     m = hp.read_map(cfg.mask_path, dtype=np.float64)

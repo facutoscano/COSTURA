@@ -4,10 +4,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
-from hemcosmo.config import FIDUCIAL, get_cosmo
-from hemcosmo import acoustic as ac
-from hemcosmo.injections import companions, build_registry, write_registry, registry_cosmology
-from hemcosmo.configfile import load, run_config, parse_with_config, add_path_arguments, ConfigError
+from costura.config import FIDUCIAL, get_cosmo
+from costura import acoustic as ac
+from costura.injections import companions, build_registry, write_registry, registry_cosmology
+from costura.configfile import load, run_config, parse_with_config, add_path_arguments, ConfigError
 
 P = FIDUCIAL.as_vector()[:3]
 

@@ -10,7 +10,7 @@ Summary figures of the scan (all runs at once), for the slides and the paper.
   summary_H0budget_<tag>.png
      (a) Delta H0 (paired with the stitched null) vs Var_w(ln theta_*) for all runs
          (law Delta H0 ~ -2e4 Var_w)
-     (b) Delta H0 budget per run: geometric transfer (omega_b, omega_c) + theta_* part
+     (b) Delta H0 budget per run: density part (omega_b, omega_c) + geometric part (theta_*)
          Delta H0 = [Delta ln theta_hat - g_b Delta omega_b - g_c Delta omega_c] / g_H
 
 Usage:
@@ -26,10 +26,10 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import RESULTS_DIR, FIDUCIAL, PARAM_NAMES, PARAM_LABELS
-from hemcosmo.scanio import load_runs
-from hemcosmo.analysis import noncentral_power
-from hemcosmo.acoustic import lntheta, sensitivities
+from costura.config import RESULTS_DIR, FIDUCIAL, PARAM_NAMES, PARAM_LABELS
+from costura.scanio import load_runs
+from costura.analysis import noncentral_power
+from costura.acoustic import lntheta, sensitivities
 from scipy.stats import ncx2
 
 COLORS = {"H0": "#2a78d6", "ombh2": "#1baf7a", "omch2": "#eb6834", "ns": "#8a5cc2",
@@ -187,7 +187,7 @@ def fig_budget(R, g, outpath, title, keep=("H0", "ombh2", "omch2"), label_min=0.
     y = np.arange(len(S))[::-1]
     geo = np.array([r["geo"] for r in S]); th = np.array([r["th"] for r in S])
     a2.barh(y, geo, color="#9fb7d8", height=0.62,
-            label=r"geometric: $(-g_b\Delta\hat\omega_b-g_c\Delta\hat\omega_c)/g_H$")
+            label=r"density: $(-g_b\Delta\hat\omega_b-g_c\Delta\hat\omega_c)/g_H$")
     a2.barh(y, th, left=np.where(np.sign(th) == np.sign(geo), geo, 0), color="#e5a36d", height=0.62,
             label=r"in $\theta_*$: $\Delta\ln\hat\theta_*/g_H$")
     a2.plot([r["dH0"] for r in S], y, "k|", ms=14, mew=2, label=r"measured $\Delta\hat H_0$")

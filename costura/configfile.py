@@ -3,20 +3,24 @@ Single configuration file (configs/paper.toml) -> RunConfig and script defaults.
 
 Usage in a script
 -----------------
-    from hemcosmo.configfile import parse_with_config
+    from costura.configfile import parse_with_config
     p = argparse.ArgumentParser(...)
     ... p.add_argument(...) ...
     args = parse_with_config(p)          # adds --config; precedence CLI > file > default
 
 Usage in Python
 ---------------
-    from hemcosmo.configfile import load, run_config, region_specs
+    from costura.configfile import load, run_config, region_specs
     s = load("configs/paper.toml")
-    cfg = run_config(s)                  # hemcosmo.config.RunConfig
+    cfg = run_config(s)                  # costura.config.RunConfig
     specs = region_specs(s)              # ["fiducial", "74H0"]
 
 The file is validated: an unknown section or key raises an error that names it, so a
 typo can never be silently ignored.
+
+A file can start from another one with a top-level `base = "paper.toml"` (path relative
+to the file) and change only some keys: e.g. configs/discs.toml changes [sky] and the
+mask, and takes the paths and everything else from configs/paper.toml.
 """
 
 from __future__ import annotations
@@ -72,12 +76,34 @@ class ConfigError(ValueError):
 
 
 # ----------------------------------------------------------------------------- loading
+def _read(path: str, _seen=()) -> dict:
+    """
+    TOML file -> dict, resolving `base = "other.toml"` (keys of this file win)
+    """
+    path = os.path.abspath(path)
+    if path in _seen:
+        raise ConfigError(f"{path}: circular 'base'")
+    with open(path, "rb") as f:
+        s = tomllib.load(f)
+    base = s.pop("base", None)
+    if base is None:
+        return s
+    if not isinstance(base, str):
+        raise ConfigError(f"{path}: base must be a file name")
+    merged = _read(os.path.join(os.path.dirname(path), base), _seen + (path,))
+    for sec, body in s.items():
+        if isinstance(body, dict) and isinstance(merged.get(sec), dict):
+            merged[sec] = {**merged[sec], **body}
+        else:
+            merged[sec] = body
+    return merged
+
+
 def load(path: str) -> dict:
     """
     Read and validate a TOML config. Returns a plain nested dict (missing sections = {}).
     """
-    with open(path, "rb") as f:
-        s = tomllib.load(f)
+    s = _read(path)
     validate(s, path)
     for sec in SCHEMA:
         s.setdefault(sec, {})
@@ -115,7 +141,7 @@ def mask_path(s: dict) -> str | None:
     if "common_mask" not in p:
         return None
     m = p["common_mask"]
-    return m if os.path.isabs(m) else os.path.join(p.get("data_dir", ""), m)
+    return m if os.path.isabs(m) else os.path.join(_abs(p.get("data_dir", "data")), m)
 
 
 # ----------------------------------------------------------------------------- RunConfig
@@ -249,7 +275,7 @@ def argparse_defaults(s: dict) -> dict:
 
 def add_path_arguments(parser: argparse.ArgumentParser) -> None:
     """
-    --mask_path / --results_dir / --cache_dir / --seed (defaults = hemcosmo.config)
+    --mask_path / --results_dir / --cache_dir / --seed (defaults = costura.config)
     """
     parser.add_argument("--mask_path", default=None, help="Planck common mask FITS file")
     parser.add_argument("--results_dir", default=None)

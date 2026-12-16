@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-All scans at once: nonlinear (beyond first-order) response of the blind full-sky fit,
+All scans at once: nonlinear (beyond first-order) response of the global full-sky fit,
 for every injected parameter x every fitted parameter. Hemispheres, North = fiducial.
 
 Figure 1  total_secondorder_grid_<mask>.png
@@ -34,8 +34,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import RESULTS_DIR, PARAM_NAMES
-from hemcosmo.scanio import (load_runs, sigma_ref, fit_even_odd, PANEL_OF, LABELS6, NAMES6)
+from costura.config import RESULTS_DIR, PARAM_NAMES
+from costura.scanio import (load_runs, sigma_ref, fit_even_odd, PANEL_OF, LABELS6, NAMES6)
 
 INJ_LABELS = [r"$H_0$", r"$\omega_b$", r"$\omega_c$", r"$n_s$", r"$A_se^{-2\tau}$"]
 
@@ -94,7 +94,7 @@ def main(args):
             for r, yy in zip(g, y):
                 table.append((abs(yy), PARAM_NAMES[i], NAMES6[j], r["south"][i], yy,
                               os.path.basename(os.path.dirname(r["file"]))))
-    fig.suptitle(f"Nonlinear response of the blind full-sky fit (fit - 1st order) | "
+    fig.suptitle(f"Nonlinear response of the global full-sky fit (fit - 1st order) | "
                  f"{args.mask} | {args.cov_mode}{', indep cov' if args.indep_cov else ''} | "
                  f"red = same parameter, blue = cross", y=1.0, fontsize=11)
     fig.tight_layout()

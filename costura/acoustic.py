@@ -32,7 +32,7 @@ omch2_from_lntheta(target, H0, ombh2, ...)           inverse in omega_c
 sensitivities(H0, ombh2, omch2)                      g = d ln theta_* / d(H0, w_b, w_c)
 curvature_HH(H0, ombh2, omch2)                       G_HH = d^2 ln theta_* / dH0^2
 sensitivity_breakdown(H0, ombh2, omch2)              g_b, g_c split into r_s, D_M, R, z_* terms
-h0_split_linear(dp, g)                               Delta H0 = geometric + theta_* parts
+h0_split_linear(dp, g)                               Delta H0 = density + geometric (theta_*) parts
 h0_split_exact(p, p_ref)                             same, exact (nonlinear) version
 
 Sensitivities are NOT logarithmic: g_H in (km/s/Mpc)^-1, g_b and g_c per unit w.
@@ -247,12 +247,12 @@ def h0_split_linear(dp, g) -> dict:
     Linear transfer identity (flat LCDM, fit basis [H0, w_b, w_c, ...]):
 
         Delta H0 = [Delta ln theta_* - g_b Delta w_b - g_c Delta w_c] / g_H
-                 =  theta_* part     +  geometric part
+                 =  geometric part   +  density part
 
     dp : (..., >=3) array of parameter shifts; g = (g_H, g_b, g_c)
-    The geometric part is the slide of H0 along the theta_* = const degeneracy
-    forced by the shifts of w_b and w_c; the theta_* part is the shift of the
-    peak positions themselves.
+    The density part (key 'geo', a historical name) is the slide of H0 along the
+    theta_* = const degeneracy forced by the shifts of w_b and w_c; the geometric
+    part (key 'theta') is the shift of the peak positions themselves.
     """
     dp = np.asarray(dp, float)
     gH, gb, gc = g[:3]

@@ -23,10 +23,10 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.config import FIDUCIAL, PARAM_NAMES, PARAM_LABELS
-from hemcosmo.configfile import parse_with_config, add_geometry_arguments, runconfig_from_args
-from hemcosmo.acoustic import lntheta_vec
-from hemcosmo.prediction import add_data_mode_arguments, data_mode_from_args
+from costura.config import FIDUCIAL, PARAM_NAMES, PARAM_LABELS
+from costura.configfile import parse_with_config, add_geometry_arguments, runconfig_from_args
+from costura.acoustic import lntheta_vec
+from costura.prediction import add_data_mode_arguments, data_mode_from_args
 
 COLORS = {"H0": "#2a78d6", "ombh2": "#1baf7a", "omch2": "#eb6834", "ns": "#8a5cc2",
           "As_tau": "#eda100"}

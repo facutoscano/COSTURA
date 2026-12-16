@@ -1,6 +1,6 @@
 """
 End-to-end run of prediction.predict() with the CAMB/NaMaster layer replaced by a toy
-spectrum that depends on the real ln theta_* (hemcosmo.acoustic). Checks the plumbing
+spectrum that depends on the real ln theta_* (costura.acoustic). Checks the plumbing
 and the main identities of the prediction, not CAMB numbers.
 """
 import os, sys
@@ -9,10 +9,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 import stubs; stubs.install()
 import toy_spectrum as toy
-from hemcosmo import prediction as P
-from hemcosmo import fisher as F
-from hemcosmo.config import FIDUCIAL, get_cosmo, PARAM_NAMES
-from hemcosmo.acoustic import lntheta_vec
+from costura import prediction as P
+from costura import fisher as F
+from costura.config import FIDUCIAL, get_cosmo, PARAM_NAMES
+from costura.acoustic import lntheta_vec
 
 LT0 = lntheta_vec(FIDUCIAL.as_vector())
 
@@ -87,7 +87,7 @@ def test_predict_runs_and_is_consistent(monkeypatch):
 def test_theta_fixed_injection_kills_dilation(monkeypatch):
     patch(monkeypatch)
     geo = make_geo()
-    from hemcosmo.injections import theta_fixed
+    from costura.injections import theta_fixed
     src = get_cosmo("1110omc")
     o_src = P.predict(geo, [FIDUCIAL, src], extra_params=(), fit=None, verbose=False)
     o_fix = P.predict(geo, [FIDUCIAL, theta_fixed(src)], extra_params=(), fit=None, verbose=False)

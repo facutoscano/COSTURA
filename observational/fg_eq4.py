@@ -24,8 +24,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hemcosmo.acoustic import lntheta, H0_from_lntheta          # noqa: E402
-from hemcosmo.config import OMNUH2_FIDUCIAL                     # noqa: E402
+from costura.acoustic import lntheta, H0_from_lntheta          # noqa: E402
+from costura.config import OMNUH2_FIDUCIAL                     # noqa: E402
 
 
 def fg_dln_lA(dh_over_h, dwm_over_wm, a_h: float = 1.0, a_m: float = 0.59):
@@ -113,8 +113,8 @@ def published_horizons(ref_name: str = "FGall", names=("H1", "H2", "H3"),
     independent errors, because w_b is only given to 1e-3 and d ln theta_*/d w_b ~ -2.4.
     Uniform rounding errors have sigma = half-digit/sqrt(3): this is a conservative bound.
     """
-    from hemcosmo.config import get_cosmo
-    from hemcosmo.acoustic import sensitivities
+    from costura.config import get_cosmo
+    from costura.acoustic import sensitivities
     ref = get_cosmo(ref_name).as_vector()[:3]
     lt_ref = lntheta(*ref, method=method)
     wm_ref = ref[1] + ref[2] + OMNUH2_FIDUCIAL
