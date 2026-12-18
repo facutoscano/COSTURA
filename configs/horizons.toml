@@ -1,0 +1,21 @@
+# =====================================================================================
+# COSTURA — paper 2, step 2b: the FG2021 horizons as discs, Planck common mask
+# =====================================================================================
+# Starts from discs.toml (centres, labels, common mask), which starts from paper.toml.
+# Sizes: FG2021 quote ~60, ~70, ~40 deg; here they are RADII. To test the reading as
+# diameters, override on the command line:  --disc_radius 30 35 20
+# Blend 1 deg: the disc edges are not masked, so a narrower seam keeps the stitching
+# deficit small. The rest of the sky (R) carries the FG2021 full-sky cosmology.
+#     python scripts/run_asymmetry.py --config configs/horizons.toml
+# =====================================================================================
+base = "discs.toml"
+
+[geometry]
+blend_deg = 1.0
+
+[sky]
+disc_radius_deg = [60.0, 70.0, 40.0]
+regions         = ["FGall", "H1", "H2", "H3"]    # R, H1, H2, H3
+
+[prediction]
+covariance = "sims"         # same covariance as the simulations (isotropic, common mask)

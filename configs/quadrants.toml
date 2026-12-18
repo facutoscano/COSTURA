@@ -1,0 +1,16 @@
+# =====================================================================================
+# COSTURA — paper 2, step 2a: the FG2021 cosmologies in four quadrants
+# =====================================================================================
+# Quadrants bounded by b = 0 and by the great circle l = 0/180 deg. These are the two
+# bands of the paper-1 mask (H6 + V6), so the seams are hidden and the four weights are
+# equal. Each quadrant carries one FG2021 cosmology (presets of FG2021 Fig. 28).
+# Default order (NE NW SE SW) puts each horizon in the quadrant that contains its centre:
+#   H1 (l, b) = (345, 15) -> NW,  H2 (240, -5) -> SW,  H3 (150, -40) -> SE,  full sky -> NE
+#     python scripts/run_asymmetry.py --config configs/quadrants.toml
+#     python scripts/run_asymmetry.py --config configs/quadrants.toml --regions H1 FGall H2 H3
+# =====================================================================================
+base = "paper.toml"
+
+[sky]
+layout  = "quad"
+regions = ["FGall", "H1", "H3", "H2"]      # NE, NW, SE, SW

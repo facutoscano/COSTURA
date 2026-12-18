@@ -96,6 +96,20 @@ predictions, and then writes the figures (`paper_plots/`), the tables
 (`paper_plots/tables/numbers.txt`). `paper_plots/manifest.txt` lists the inputs of each
 figure.
 
+## Paper 2 (in progress)
+
+```bash
+bash scripts/run_paper2_steps12.sh all             # on one machine
+bash scripts/slurm/submit_paper2_steps12.sh        # on a SLURM cluster
+python scripts/paperII_plots.py                     # figures -> paperII_plots/
+```
+
+Step 1 repeats the paper-1 hemispheres with the Planck common mask
+(`configs/commonmask.toml`). Step 2 puts the FG2021 cosmologies in four quadrants
+(`configs/quadrants.toml`) and in discs that follow the horizons (`configs/horizons.toml`).
+These runs generate new simulations; the scripts start each geometry with one job that
+creates its caches, because two jobs writing the same cache file at once corrupt it.
+
 ## Other setups
 
 - **Quadrants:** `--layout quad --regions fiducial 74H0 fiducial fiducial`.

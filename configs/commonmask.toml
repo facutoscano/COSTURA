@@ -1,0 +1,18 @@
+# =====================================================================================
+# COSTURA — paper 2, step 1: the hemispheres of paper 1 with the Planck common mask
+# =====================================================================================
+# Starts from paper.toml and changes only the mask and the cosmologies of the scan.
+# Same hemispheres, blend, apodization and covariance as paper 1, so any change in
+# k, in the deficit or in Q1/Q2 comes from the mask alone.
+#     python scripts/run_asymmetry.py --config configs/commonmask.toml --south 74H0
+# The mask file is [paths] common_mask of paper.toml (it must be in data_dir).
+# =====================================================================================
+base = "paper.toml"
+
+[geometry]
+mask = "common"             # the b = 0 seam is only partly under the Galactic cut
+
+[prediction]
+# the two sources that carry the bias in paper 1 (H0 and omega_c)
+scan = ["62H0", "65H0", "68.5H0", "71H0", "74H0",
+        "1110omc", "1150omc", "1178omc", "1234omc", "1262omc", "1302omc"]
